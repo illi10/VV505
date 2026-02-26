@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>505班自治市長候選人選舉</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --deep: #1A1230;
+    --mid: #2D2060;
+    --red: #D94F3D;
+    --surface: rgba(255,255,255,0.06);
+    --border: rgba(201,168,76,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--deep);
+    color: #EEE8D5;
+    font-family: 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(123,94,167,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.15) 0%, transparent 60%);
+  }
+
+  header {
+    text-align: center;
+    padding: 48px 24px 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .crown { font-size: 48px; line-height: 1; margin-bottom: 12px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  header h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(24px,5vw,42px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  header p { color: rgba(238,232,213,0.65); font-size: 14px; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 0 20px 60px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin: 24px 0;
+    backdrop-filter: blur(8px);
+  }
+  .card h2 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 18px;
+    color: var(--gold);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .guide p { font-size: 14px; line-height: 1.9; color: rgba(238,232,213,0.82); margin-bottom: 8px; }
+  .highlight-box {
+    background: rgba(201,168,76,0.12);
+    border-left: 3px solid var(--gold);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--gold-light);
+  }
+
+  .role-tabs { display: flex; gap: 12px; margin-bottom: 20px; }
+  .role-tab {
+    flex: 1; padding: 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: transparent;
+    color: rgba(238,232,213,0.6); font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .role-tab.active { border-color: var(--gold); background: rgba(201,168,76,0.12); color: var(--gold-light); }
+
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-size: 13px; color: rgba(238,232,213,0.6); margin-bottom: 6px; }
+  select, input[type="password"] {
+    width: 100%; padding: 12px 14px;
+    background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+    border-radius: 10px; color: #EEE8D5;
+    font-family: 'Noto Sans TC', sans-serif; font-size: 15px;
+    outline: none; transition: border-color 0.2s;
+  }
+  select:focus, input:focus { border-color: var(--gold); }
+  select option { background: var(--mid); }
+
+  .btn {
+    display: inline-block; width: 100%; padding: 14px; border-radius: 10px;
+    border: none; font-family: 'Noto Serif TC', serif; font-size: 16px;
+    font-weight: 700; cursor: pointer; transition: all 0.25s; letter-spacing: 0.08em;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--gold), #A07C2A); color: var(--deep); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,0.35); }
+  .btn-danger { background: var(--red); color: #fff; margin-top: 10px; }
+  .btn-danger:hover { opacity: 0.85; }
+  .btn-sm { width: auto; padding: 8px 18px; font-size: 14px; margin-top: 0; }
+
+  .error-msg { color: var(--red); font-size: 13px; margin-top: 10px; text-align: center; }
+
+  #voteSection { display: none; }
+  .voter-info { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .voter-name { font-family: 'Noto Serif TC', serif; font-size: 18px; color: var(--gold-light); }
+  .ticket-counter { background: rgba(201,168,76,0.15); border: 1px solid var(--gold); border-radius: 8px; padding: 8px 16px; font-size: 14px; color: var(--gold); }
+  .ticket-counter strong { font-size: 22px; }
+
+  .candidate-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .candidate-card {
+    background: rgba(255,255,255,0.05); border: 1.5px solid rgba(201,168,76,0.2);
+    border-radius: 12px; padding: 14px 10px; text-align: center;
+    cursor: pointer; transition: all 0.2s; position: relative; user-select: none;
+  }
+  .candidate-card:hover { border-color: var(--gold); background: rgba(201,168,76,0.1); }
+  .candidate-card.selected { border-color: var(--gold); background: rgba(201,168,76,0.18); box-shadow: 0 0 18px rgba(201,168,76,0.25); }
+  .candidate-card .num { font-size: 11px; color: rgba(238,232,213,0.4); margin-bottom: 4px; }
+  .candidate-card .name { font-family: 'Noto Serif TC', serif; font-size: 16px; font-weight: 700; color: #EEE8D5; }
+  .candidate-card.selected .name { color: var(--gold-light); }
+  .check-badge { position: absolute; top: 6px; right: 8px; font-size: 16px; opacity: 0; transition: opacity 0.2s; }
+  .candidate-card.selected .check-badge { opacity: 1; }
+
+  .teacher-votes-input {
+    width: 52px; padding: 4px 6px; background: rgba(255,255,255,0.1);
+    border: 1px solid var(--border); border-radius: 6px; color: var(--gold-light);
+    font-size: 14px; text-align: center; margin-top: 8px; outline: none; display: none;
+  }
+  .teacher-mode .teacher-votes-input { display: inline-block; }
+  .teacher-mode .candidate-card { cursor: default; }
+  .teacher-mode .candidate-card:hover { border-color: rgba(201,168,76,0.2); background: rgba(255,255,255,0.05); box-shadow: none; }
+
+  #adminPanel { display: none; }
+  .admin-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .admin-tab { padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: rgba(238,232,213,0.6); font-family: 'Noto Sans TC', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .admin-tab.active { background: rgba(201,168,76,0.15); border-color: var(--gold); color: var(--gold-light); }
+
+  .admin-stat-row { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .admin-stat { flex: 1; min-width: 100px; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 14px; text-align: center; }
+  .admin-stat .val { font-size: 28px; font-weight: 700; color: var(--gold); }
+  .admin-stat .lbl { font-size: 12px; color: rgba(238,232,213,0.5); margin-top: 4px; }
+
+  .voted-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .voted-table th { text-align: left; padding: 8px 10px; color: var(--gold); border-bottom: 1px solid var(--border); }
+  .voted-table td { padding: 7px 10px; border-bottom: 1px solid rgba(201,168,76,0.08); }
+  .voted-badge { display: inline-block; background: rgba(61,174,122,0.2); border: 1px solid #3DAE7A; border-radius: 6px; padding: 2px 8px; font-size: 11px; color: #3DAE7A; }
+  .not-voted-badge { display: inline-block; background: rgba(238,232,213,0.06); border: 1px solid rgba(238,232,213,0.2); border-radius: 6px; padding: 2px 8px; font-size: 11px; color: rgba(238,232,213,0.4); }
+
+  #resultSection { display: none; }
+  .result-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(201,168,76,0.1); }
+  .result-rank { font-family: 'Noto Serif TC', serif; font-size: 13px; color: rgba(238,232,213,0.4); width: 24px; text-align: center; }
+  .result-rank.top1 { color: #FFD700; font-size: 20px; }
+  .result-rank.top2 { color: #C0C0C0; font-size: 16px; }
+  .result-rank.top3 { color: #CD7F32; font-size: 16px; }
+  .result-name { font-family: 'Noto Serif TC', serif; font-size: 16px; min-width: 80px; }
+  .result-bar-wrap { flex: 1; background: rgba(255,255,255,0.07); border-radius: 99px; height: 10px; }
+  .result-bar { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .result-votes { font-size: 14px; color: var(--gold); min-width: 40px; text-align: right; }
+  .winner-banner { text-align: center; padding: 20px; background: rgba(201,168,76,0.12); border: 1px solid var(--gold); border-radius: 12px; margin-bottom: 20px; }
+  .winner-banner h3 { font-family: 'Noto Serif TC', serif; font-size: 22px; color: var(--gold-light); margin-bottom: 4px; }
+  .winner-banner p { font-size: 13px; color: rgba(238,232,213,0.6); }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="crown">👑</div>
+  <h1>505班自治市長候選人選舉</h1>
+  <p>五年五班 ‧ 民主選舉 ‧ 共同決定</p>
+</header>
+
+<div class="container">
+
+  <div class="card guide">
+    <h2><span>📋</span> 選舉說明與投票指導語</h2>
+    <p>親愛的505班同學們，大家好！我們即將透過民主投票，推選出一位優秀的同學代表505班參選<strong style="color:var(--gold-light)">自治市長候選人</strong>。請慎重思考，將票投給你認為最具備以下特質的同學：</p>
+    <div class="highlight-box">
+      🌟 領導與服務特質 ｜ ⚡ 危機應變能力 ｜ 💪 負責任的態度 ｜ 🌸 良好品德 ｜ 🧠 優秀思考能力
+    </div>
+  </div>
+
+  <div class="card guide">
+    <h2><span>🗳️</span> 投票方式說明</h2>
+    <p><strong style="color:var(--gold-light)">【學生投票規則】</strong><br>
+    每位同學最多只能投 <strong style="color:var(--gold)">1票</strong>，請將票投給你最認可的同學。<br>
+    ・只能選擇 <strong>1人</strong><br>
+    ・可以投給自己</p>
+    <hr class="divider">
+    <p><strong style="color:var(--gold-light)">【導師投票規則】</strong><br>
+    導師擁有 <strong style="color:var(--gold)">10 票</strong>，可自由決定每位同學給幾票（可全給同一人）。</p>
+    <div class="highlight-box">
+      🔐 請選擇你的姓名，並輸入你的<strong>學號</strong>（110 開頭，共 6 位數字）作為密碼登入<br>
+      ⚠️ 每人僅能投票一次，投票送出後不可更改，請謹慎投票！
+    </div>
+  </div>
+
+  <!-- 登入 -->
+  <div class="card" id="loginSection">
+    <h2><span>🔐</span> 請先登入</h2>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="switchRole('student')">🎒 學生登入</button>
+      <button class="role-tab" onclick="switchRole('teacher')">🍎 導師登入</button>
+    </div>
+    <div id="studentLogin">
+      <div class="form-group">
+        <label>選擇你的姓名</label>
+        <select id="studentSelect"><option value="">── 請選擇 ──</option></select>
+      </div>
+      <div class="form-group">
+        <label>密碼（輸入你的學號，110 開頭共 6 位數字）</label>
+        <input type="password" id="studentPwd" placeholder="例：110191" maxlength="10" />
+      </div>
+    </div>
+    <div id="teacherLogin" style="display:none">
+      <div class="form-group">
+        <label>導師密碼</label>
+        <input type="password" id="teacherPwd" placeholder="請輸入導師密碼" />
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">登入並開始投票</button>
+    <p class="error-msg" id="loginError"></p>
+  </div>
+
+  <!-- 投票區 -->
+  <div id="voteSection">
+    <div class="card">
+      <div class="voter-info">
+        <div class="voter-name" id="voterLabel"></div>
+        <div class="ticket-counter">剩餘票數：<strong id="remainVotes">--</strong> 票</div>
+      </div>
+      <p style="font-size:13px;color:rgba(238,232,213,0.55);margin-bottom:16px;" id="voteInstruction"></p>
+      <div class="candidate-grid" id="candidateGrid"></div>
+      <button class="btn btn-primary" onclick="submitVote()">✅ 確認送出選票</button>
+      <button class="btn btn-danger" onclick="logout()">↩ 登出</button>
+      <p class="error-msg" id="voteError"></p>
+    </div>
+  </div>
+
+  <!-- 導師管理面板 -->
+  <div id="adminPanel">
+    <div class="card">
+      <h2><span>🍎</span> 導師管理面板</h2>
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('status')">📊 投票狀況</button>
+        <button class="admin-tab" onclick="switchAdminTab('result')">🏆 查看結果</button>
+      </div>
+
+      <div id="adminTabStatus">
+        <div class="admin-stat-row">
+          <div class="admin-stat"><div class="val" id="statVoted">0</div><div class="lbl">已投票</div></div>
+          <div class="admin-stat"><div class="val" id="statTotal">26</div><div class="lbl">全班總人數（含導師）</div></div>
+          <div class="admin-stat"><div class="val" id="statRemain">26</div><div class="lbl">尚未投票</div></div>
+        </div>
+        <table class="voted-table">
+          <thead><tr><th>座號</th><th>姓名</th><th>學號（密碼）</th><th>狀態</th></tr></thead>
+          <tbody id="statusTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="adminTabResult" style="display:none">
+        <div id="adminResultContent"></div>
+      </div>
+
+      <hr class="divider">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-danger btn-sm" onclick="resetAll()">🗑️ 重置所有票數（謹慎使用）</button>
+        <button class="btn btn-danger btn-sm" onclick="logout()">↩ 登出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 投票完成結果 -->
+  <div id="resultSection">
+    <div class="card">
+      <h2><span>🏆</span> 即時得票統計</h2>
+      <div id="winnerBanner"></div>
+      <div class="result-list" id="resultList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STUDENTS = [
+  {no:1,  name:'許侑加', id:'110191'},
+  {no:2,  name:'王弈勛', id:'110078'},
+  {no:3,  name:'鄧塏諺', id:'110151'},
+  {no:4,  name:'王柏勛', id:'110079'},
+  {no:5,  name:'許聿翔', id:'110193'},
+  {no:6,  name:'何勁毅', id:'110080'},
+  {no:7,  name:'黃偉誠', id:'110054'},
+  {no:8,  name:'施韋丞', id:'110084'},
+  {no:9,  name:'李鍾安', id:'110108'},
+  {no:10, name:'陳少華', id:'110189'},
+  {no:11, name:'林晨鋒', id:'110011'},
+  {no:12, name:'蘇恩弘', id:'110036'},
+  {no:13, name:'危姬',   id:'110013'},
+  {no:14, name:'陳虹蒔', id:'110092'},
+  {no:15, name:'羅苡瑄', id:'110017'},
+  {no:16, name:'黃語婷', id:'110165'},
+  {no:17, name:'陳品霏', id:'110019'},
+  {no:18, name:'莊唯庭', id:'110121'},
+  {no:19, name:'江怡汝', id:'110070'},
+  {no:20, name:'楊凱芸', id:'110122'},
+  {no:21, name:'蘇芷仟', id:'110123'},
+  {no:22, name:'陳葉恩', id:'110050'},
+  {no:23, name:'李芷樂', id:'110024'},
+  {no:24, name:'歐芯語', id:'110148'},
+  {no:25, name:'陳維佐', id:'110197'},
+];
+const TEACHER_PWD = '721018';
+const STUDENT_VOTES = 1;
+const TEACHER_VOTES = 10;
+
+let votes = {};
+let voted = {};
+let currentUser = null;
+let isTeacher = false;
+let currentRole = 'student';
+
+STUDENTS.forEach(s => { votes[s.name] = 0; });
+
+const sel = document.getElementById('studentSelect');
+STUDENTS.forEach(s => {
+  const opt = document.createElement('option');
+  opt.value = s.no;
+  opt.textContent = `${s.no}號 ${s.name}`;
+  sel.appendChild(opt);
+});
+
+function switchRole(r) {
+  currentRole = r;
+  document.querySelectorAll('.role-tab').forEach((t,i) =>
+    t.classList.toggle('active', (i===0&&r==='student')||(i===1&&r==='teacher')));
+  document.getElementById('studentLogin').style.display = r==='student'?'':'none';
+  document.getElementById('teacherLogin').style.display = r==='teacher'?'':'none';
+  document.getElementById('loginError').textContent = '';
+}
+
+function doLogin() {
+  const err = document.getElementById('loginError');
+  err.textContent = '';
+  if (currentRole === 'teacher') {
+    const pwd = document.getElementById('teacherPwd').value.trim();
+    if (pwd !== TEACHER_PWD) { err.textContent = '密碼錯誤，請重新輸入'; return; }
+    isTeacher = true; currentUser = 'teacher';
+    document.getElementById('loginSection').style.display = 'none';
+    showAdminPanel();
+    if (!voted['teacher']) showVoteSection();
+    else showResults();
+  } else {
+    const no = parseInt(document.getElementById('studentSelect').value);
+    const pwd = document.getElementById('studentPwd').value.trim();
+    if (!no) { err.textContent = '請先選擇你的姓名'; return; }
+    const student = STUDENTS.find(s => s.no === no);
+    if (pwd !== student.id) { err.textContent = '學號輸入錯誤，請重新確認'; return; }
+    if (voted[no]) { err.textContent = '⚠️ 你已經完成投票，無法重複投票！'; return; }
+    isTeacher = false; currentUser = no;
+    document.getElementById('loginSection').style.display = 'none';
+    showVoteSection();
+  }
+}
+
+function showVoteSection() {
+  document.getElementById('voteSection').style.display = '';
+  const s = STUDENTS.find(x => x.no === currentUser);
+  document.getElementById('voterLabel').textContent = isTeacher ? '🍎 導師' : `👤 ${currentUser}號 ${s.name}`;
+  document.getElementById('remainVotes').textContent = isTeacher ? TEACHER_VOTES : STUDENT_VOTES;
+  document.getElementById('voteInstruction').textContent = isTeacher
+    ? `請在每位同學框內輸入你想給的票數，總計不超過 ${TEACHER_VOTES} 票。`
+    : `點選你想投票的同學（每人只能投1票，可以投給自己 ⭐）。`;
+  buildGrid();
+}
+
+let selectedStudents = new Set();
+
+function buildGrid() {
+  const grid = document.getElementById('candidateGrid');
+  grid.innerHTML = ''; selectedStudents.clear();
+  if (isTeacher) grid.classList.add('teacher-mode');
+  else grid.classList.remove('teacher-mode');
+  STUDENTS.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'candidate-card';
+    card.id = 'card_' + s.no;
+    if (isTeacher) {
+      card.innerHTML = `<div class="num">${s.no}號</div><div class="name">${s.name}</div>
+        <input type="number" class="teacher-votes-input" id="tv_${s.no}" min="0" max="${TEACHER_VOTES}" value="0" oninput="updateTeacherCount()">`;
+    } else {
+      card.innerHTML = `<div class="num">${s.no}號${s.no===currentUser?' ⭐':''}</div><div class="name">${s.name}</div><div class="check-badge">✅</div>`;
+      card.onclick = () => toggleSelect(card, s.no);
+    }
+    grid.appendChild(card);
+  });
+}
+
+function toggleSelect(card, no) {
+  // 只能選1人，切換時先清除
+  document.querySelectorAll('.candidate-card.selected').forEach(c => c.classList.remove('selected'));
+  const wasSelected = selectedStudents.has(no);
+  selectedStudents.clear();
+  if (!wasSelected) { card.classList.add('selected'); selectedStudents.add(no); }
+  document.getElementById('remainVotes').textContent = STUDENT_VOTES - selectedStudents.size;
+  document.getElementById('voteError').textContent = '';
+}
+
+function updateTeacherCount() {
+  let total = 0;
+  STUDENTS.forEach(s => { total += parseInt(document.getElementById('tv_'+s.no).value)||0; });
+  document.getElementById('remainVotes').textContent = TEACHER_VOTES - total;
+  document.getElementById('voteError').textContent = total > TEACHER_VOTES ? `總票數不能超過 ${TEACHER_VOTES} 票！` : '';
+}
+
+function submitVote() {
+  const err = document.getElementById('voteError');
+  if (isTeacher) {
+    let total = 0;
+    STUDENTS.forEach(s => { total += parseInt(document.getElementById('tv_'+s.no).value)||0; });
+    if (total === 0) { err.textContent = '請至少給一位同學票數！'; return; }
+    if (total > TEACHER_VOTES) { err.textContent = `總票數不能超過 ${TEACHER_VOTES} 票！`; return; }
+    STUDENTS.forEach(s => { votes[s.name] += parseInt(document.getElementById('tv_'+s.no).value)||0; });
+    voted['teacher'] = true;
+  } else {
+    if (selectedStudents.size === 0) { err.textContent = '請選擇1位同學再送出！'; return; }
+    selectedStudents.forEach(no => { votes[STUDENTS.find(x=>x.no===no).name] += 1; });
+    voted[currentUser] = true;
+  }
+  document.getElementById('voteSection').style.display = 'none';
+  updateAdminStats();
+  showResults();
+  if (isTeacher) showAdminPanel();
+}
+
+function showAdminPanel() {
+  document.getElementById('adminPanel').style.display = '';
+  updateAdminStats();
+}
+
+function switchAdminTab(tab) {
+  document.getElementById('adminTabStatus').style.display = tab==='status'?'':'none';
+  document.getElementById('adminTabResult').style.display = tab==='result'?'':'none';
+  document.querySelectorAll('.admin-tab').forEach((t,i) => t.classList.toggle('active', ['status','result'][i]===tab));
+  if (tab==='result') renderAdminResults();
+  if (tab==='status') updateAdminStats();
+}
+
+function updateAdminStats() {
+  const count = Object.keys(voted).length;
+  document.getElementById('statVoted').textContent = count;
+  document.getElementById('statRemain').textContent = 26 - count;
+  const tbody = document.getElementById('statusTableBody');
+  tbody.innerHTML = '';
+  STUDENTS.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${s.no}</td><td>${s.name}</td>
+      <td style="color:rgba(238,232,213,0.45);font-family:monospace">${s.id}</td>
+      <td>${voted[s.no]?'<span class="voted-badge">✅ 已投票</span>':'<span class="not-voted-badge">未投票</span>'}</td>`;
+    tbody.appendChild(tr);
+  });
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>—</td><td>導師</td><td style="color:rgba(238,232,213,0.45);font-family:monospace">${TEACHER_PWD}</td>
+    <td>${voted['teacher']?'<span class="voted-badge">✅ 已投票</span>':'<span class="not-voted-badge">未投票</span>'}</td>`;
+  tbody.appendChild(tr);
+}
+
+function renderResults(listId, bannerId) {
+  const sorted = [...STUDENTS].sort((a,b) => votes[b.name]-votes[a.name]);
+  const maxV = votes[sorted[0].name] || 1;
+  if (bannerId) {
+    document.getElementById(bannerId).innerHTML = votes[sorted[0].name] > 0
+      ? `<div class="winner-banner"><h3>🏆 目前領先：${sorted[0].name}</h3><p>得票數：${votes[sorted[0].name]} 票</p></div>` : '';
+  }
+  const list = document.getElementById(listId);
+  list.innerHTML = '';
+  const ranks = ['🥇','🥈','🥉'];
+  sorted.forEach((s,i) => {
+    const row = document.createElement('div');
+    row.className = 'result-row';
+    const rc = i<3?['top1','top2','top3'][i]:'';
+    row.innerHTML = `
+      <div class="result-rank ${rc}">${i<3?ranks[i]:i+1}</div>
+      <div class="result-name">${s.no}號 ${s.name}</div>
+      <div class="result-bar-wrap"><div class="result-bar" style="width:${(votes[s.name]/maxV*100)}%"></div></div>
+      <div class="result-votes">${votes[s.name]}票</div>`;
+    list.appendChild(row);
+  });
+}
+
+function showResults() {
+  document.getElementById('resultSection').style.display = '';
+  renderResults('resultList','winnerBanner');
+}
+
+function renderAdminResults() {
+  document.getElementById('adminResultContent').innerHTML =
+    '<div id="adminWinner"></div><div class="result-list" id="adminResultList"></div>';
+  renderResults('adminResultList','adminWinner');
+}
+
+function resetAll() {
+  if (!confirm('確定要重置所有投票數據嗎？此操作不可還原！')) return;
+  STUDENTS.forEach(s => { votes[s.name] = 0; });
+  for (const k in voted) delete voted[k];
+  document.getElementById('resultSection').style.display = 'none';
+  updateAdminStats();
+  alert('已重置完成！');
+}
+
+function logout() {
+  currentUser = null; isTeacher = false; selectedStudents.clear();
+  document.getElementById('loginSection').style.display = '';
+  document.getElementById('voteSection').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('studentSelect').value = '';
+  document.getElementById('studentPwd').value = '';
+  document.getElementById('teacherPwd').value = '';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('voteError').textContent = '';
+  switchRole('student');
+}
+</script>
+</body>
+</html>
